@@ -1,11 +1,12 @@
 # Questão pro Claude
 
-App Android que vigia o que chega no **WhatsApp** (fotos e documentos), na pasta **Downloads** e, se você quiser, nos **prints de tela**. Quando chega um arquivo novo, aparece um aviso. Ao tocar nele, o app do Claude abre com o arquivo anexado e o prompt **"resolva"** no campo de texto. É só apertar enviar.
+App Android que vigia o que chega no **WhatsApp** (fotos e documentos), as **fotos tiradas com a câmera**, a pasta **Downloads** e, se você quiser, os **prints de tela**. Quando aparece um arquivo novo, o app do Claude abre com o arquivo anexado e o prompt **"resolva"** no campo de texto. É só apertar enviar.
 
 Funciona com a assinatura normal do Claude, sem API paga.
 
 ## Como funciona
 
+- **Abrir sozinho (padrão):** 5 s depois do último arquivo, o Claude abre sozinho com tudo anexado. Precisa da permissão "Mostrar sobre outros apps" (no Xiaomi, também "Exibir janelas pop-up em segundo plano"). Dá para desligar e ficar só com o aviso.
 - **Aviso por arquivo:** cada arquivo novo gera (ou atualiza) um aviso com miniatura.
 - **Lote:** arquivos que chegam com menos de 3 minutos de intervalo (ex.: 4 fotos de uma prova) vão juntos numa conversa só. O botão **"Só o último"** manda só o mais recente.
 - **Prompt configurável:** o padrão é `resolva`. Ele vai junto com o arquivo e também fica copiado: se o Claude não preencher o campo sozinho, é só colar.
@@ -16,7 +17,7 @@ Funciona com a assinatura normal do Claude, sem API paga.
 ## Instalar
 
 1. Baixe o APK em [Releases → latest](../../releases/tag/latest) (gerado automaticamente pelo GitHub Actions a cada push).
-2. **Pelo PC (mais fácil):** coloque `QuestaoProClaude.apk` na mesma pasta do `instalar-no-celular.bat`, ligue o celular no cabo com a depuração USB ativa e rode o `.bat`. Ele instala e já libera acesso aos arquivos, notificações e bateria.
+2. **Pelo PC (mais fácil):** coloque `QuestaoProClaude.apk` na mesma pasta do `instalar-no-celular.bat`, ligue o celular no cabo com a depuração USB ativa e rode o `.bat`. Ele instala e já libera acesso aos arquivos, notificações, abrir sobre outros apps e bateria.
 3. **Pelo celular:** abra o APK, instale e, no app, toque em cada botão de "Falta liberar".
 4. Toque em **Ligar**.
 

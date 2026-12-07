@@ -52,6 +52,10 @@
                 style="@style/BtnSecondary"
                 android:text="Notificações" />
             <Button
+                android:id="@+id/permOverlay"
+                style="@style/BtnSecondary"
+                android:text="Mostrar sobre outros apps (para abrir sozinho)" />
+            <Button
                 android:id="@+id/permBattery"
                 style="@style/BtnSecondary"
                 android:text="Não economizar bateria" />
@@ -69,6 +73,19 @@
                 style="@style/Dim"
                 android:layout_marginTop="6dp"
                 android:text="Fotos que você mesmo envia (pasta Sent) não geram aviso." />
+        </LinearLayout>
+
+        <!-- Abrir sozinho -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Abrir sozinho" />
+            <CheckBox
+                android:id="@+id/autoOpen"
+                style="@style/Check"
+                android:text="Abrir o Claude sem precisar tocar no aviso" />
+            <TextView
+                style="@style/Dim"
+                android:layout_marginTop="6dp"
+                android:text="Espera 5 s sem chegar nada (para juntar várias fotos) e abre o Claude com tudo anexado. No Xiaomi, libere também &quot;Exibir janelas pop-up em segundo plano&quot; nas permissões do app." />
         </LinearLayout>
 
         <!-- Prompt -->

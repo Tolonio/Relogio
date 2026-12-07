@@ -32,6 +32,7 @@ object Files {
                 "WhatsApp/Media/WhatsApp Documents/",
             )
         ),
+        Source("camera", "Fotos tiradas com a câmera", true, listOf("DCIM/Camera/")),
         Source("download", "Pasta Downloads", true, listOf("Download/")),
         Source(
             "prints", "Prints de tela", false,

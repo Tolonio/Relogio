@@ -22,6 +22,7 @@ if errorlevel 1 goto falhou
 echo Liberando acesso aos arquivos, notificacoes e bateria...
 "%ADB%" shell appops set com.tolonio.questaoproclaude MANAGE_EXTERNAL_STORAGE allow
 "%ADB%" shell pm grant com.tolonio.questaoproclaude android.permission.POST_NOTIFICATIONS
+"%ADB%" shell appops set com.tolonio.questaoproclaude SYSTEM_ALERT_WINDOW allow
 "%ADB%" shell dumpsys deviceidle whitelist +com.tolonio.questaoproclaude
 "%ADB%" shell am start -n com.tolonio.questaoproclaude/.MainActivity
 echo.

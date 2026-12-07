@@ -13,6 +13,10 @@ object Prefs {
     fun enabled(c: Context) = p(c).getBoolean("enabled", false)
     fun setEnabled(c: Context, v: Boolean) = p(c).edit().putBoolean("enabled", v).apply()
 
+    /** Abrir o Claude sozinho quando chegar arquivo (precisa de "mostrar sobre outros apps"). */
+    fun autoOpen(c: Context) = p(c).getBoolean("auto_open", true)
+    fun setAutoOpen(c: Context, v: Boolean) = p(c).edit().putBoolean("auto_open", v).apply()
+
     fun source(c: Context, key: String, def: Boolean) = p(c).getBoolean("src_$key", def)
     fun setSource(c: Context, key: String, v: Boolean) = p(c).edit().putBoolean("src_$key", v).apply()
 

@@ -27,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var permFiles: Button
     private lateinit var permNotif: Button
     private lateinit var permBattery: Button
+    private lateinit var permOverlay: Button
     private lateinit var claudeStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +41,7 @@ class MainActivity : Activity() {
         permFiles = findViewById(R.id.permFiles)
         permNotif = findViewById(R.id.permNotif)
         permBattery = findViewById(R.id.permBattery)
+        permOverlay = findViewById(R.id.permOverlay)
         claudeStatus = findViewById(R.id.claudeStatus)
 
         toggle.setOnClickListener {
@@ -55,6 +57,16 @@ class MainActivity : Activity() {
             }
         }
         permBattery.setOnClickListener { askBattery() }
+        permOverlay.setOnClickListener {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        findViewById<CheckBox>(R.id.autoOpen).apply {
+            isChecked = Prefs.autoOpen(this@MainActivity)
+            setOnCheckedChangeListener { _, v ->
+                Prefs.setAutoOpen(this@MainActivity, v)
+                refresh()
+            }
+        }
 
         val box = findViewById<LinearLayout>(R.id.sources)
         for (s in Files.SOURCES) {
@@ -150,7 +162,9 @@ class MainActivity : Activity() {
         permFiles.visibility = if (files) View.GONE else View.VISIBLE
         permNotif.visibility = if (hasNotif()) View.GONE else View.VISIBLE
         permBattery.visibility = if (hasBattery()) View.GONE else View.VISIBLE
-        permCard.visibility = if (files && hasNotif() && hasBattery()) View.GONE else View.VISIBLE
+        val overlayOk = !Prefs.autoOpen(this) || Settings.canDrawOverlays(this)
+        permOverlay.visibility = if (overlayOk) View.GONE else View.VISIBLE
+        permCard.visibility = if (files && hasNotif() && hasBattery() && overlayOk) View.GONE else View.VISIBLE
         claudeStatus.text = if (Claude.installed(this)) "App do Claude encontrado"
         else "App do Claude não encontrado: vai abrir a lista de apps para compartilhar"
     }

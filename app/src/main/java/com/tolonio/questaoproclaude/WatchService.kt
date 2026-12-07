@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.provider.MediaStore
+import android.provider.Settings
 import androidx.core.content.ContextCompat
 
 /**
@@ -24,6 +25,8 @@ class WatchService : Service() {
         private const val DEBOUNCE_MS = 1_500L
         /** Arquivos mais antigos que isso não geram aviso (evita avisar coisa velha). */
         private const val MAX_AGE_SEC = 10 * 60L
+        /** Espera um pouco sem chegar nada antes de abrir sozinho (para juntar várias fotos). */
+        private const val AUTO_OPEN_DELAY_MS = 5_000L
 
         fun start(c: Context) =
             ContextCompat.startForegroundService(c, Intent(c, WatchService::class.java))
@@ -36,6 +39,19 @@ class WatchService : Service() {
     private lateinit var observer: ContentObserver
 
     private val checkTask = Runnable { check() }
+
+    private val openTask = Runnable {
+        if (Batch.get(this).isEmpty()) return@Runnable
+        try {
+            startActivity(
+                Intent(this, SendActivity::class.java)
+                    .putExtra(SendActivity.EXTRA_MODE, SendActivity.MODE_BATCH)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: Exception) {
+            // o sistema bloqueou abrir em segundo plano: fica só o aviso
+        }
+    }
 
     private val poll = object : Runnable {
         override fun run() {
@@ -87,6 +103,10 @@ class WatchService : Service() {
         var batch: List<Item> = emptyList()
         for (it in fresh) batch = Batch.add(this, it)
         Notifs.newFiles(this, batch)
+        if (Prefs.autoOpen(this) && Settings.canDrawOverlays(this)) {
+            handler.removeCallbacks(openTask)
+            handler.postDelayed(openTask, AUTO_OPEN_DELAY_MS)
+        }
     }
 
     override fun onDestroy() {
