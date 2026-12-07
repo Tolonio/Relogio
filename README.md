@@ -17,8 +17,8 @@ Funciona com a assinatura normal do Claude, sem API paga, a partir do Android 8.
 
 ## Instalar
 
-1. Baixe o APK em [Releases → latest](https://github.com/Tolonio/Relogio/releases/tag/latest) (gerado automaticamente pelo GitHub Actions a cada push).
-2. **Pelo PC (mais fácil):** coloque `QuestaoProClaude.apk` na mesma pasta do `instalar-no-celular.bat`, ligue o celular no cabo com a depuração USB ativa e rode o `.bat`. Ele instala e já libera acesso aos arquivos, notificações, abrir sobre outros apps e bateria.
+1. Baixe o APK em [Releases → newclaude](https://github.com/Tolonio/Relogio/releases/tag/newclaude) (gerado automaticamente pelo GitHub Actions a cada push).
+2. **Pelo PC (mais fácil):** coloque `newclaude.apk` na mesma pasta do `instalar-no-celular.bat`, ligue o celular no cabo com a depuração USB ativa e rode o `.bat`. Ele instala e já libera acesso aos arquivos, notificações, abrir sobre outros apps e bateria.
 3. **Pelo celular:** abra o APK, instale e, no app, toque em cada botão de "Falta liberar".
 4. Toque em **Ligar**.
 

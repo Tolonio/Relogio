@@ -22,16 +22,17 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk QuestaoProClaude.apk
+          cp app/build/outputs/apk/release/app-release.apk newclaude.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestaoProClaude
-          path: QuestaoProClaude.apk
-      - name: Publicar na release "latest"
+          name: newclaude
+          path: newclaude.apk
+      - name: Publicar na release "newclaude"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh release delete newclaude --yes --cleanup-tag || true
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest QuestaoProClaude.apk \
-            --title "Questão pro Claude (última versão)" \
+          gh release create newclaude newclaude.apk \
+            --title "newclaude" \
             --notes "APK gerado automaticamente a partir do commit ${GITHUB_SHA::7}."

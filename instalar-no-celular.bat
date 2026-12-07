@@ -17,7 +17,7 @@ echo.
 echo Conecte o celular no cabo USB. Se aparecer "Permitir depuracao USB?", toque em Permitir.
 "%ADB%" wait-for-device
 echo Instalando...
-"%ADB%" install -r "%~dp0QuestaoProClaude.apk"
+"%ADB%" install -r "%~dp0newclaude.apk"
 if errorlevel 1 goto falhou
 echo Liberando acesso aos arquivos, notificacoes e bateria...
 "%ADB%" shell appops set com.tolonio.questaoproclaude MANAGE_EXTERNAL_STORAGE allow

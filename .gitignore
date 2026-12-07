@@ -4,6 +4,6 @@ local.properties
 .idea/
 *.iml
 .DS_Store
-QuestaoProClaude.apk
+newclaude.apk
 platform-tools/
 platform-tools.zip
