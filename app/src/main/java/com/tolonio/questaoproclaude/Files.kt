@@ -1,6 +1,7 @@
 package com.tolonio.questaoproclaude
 
 import android.content.Context
+import android.os.Environment
 import android.provider.MediaStore
 import java.io.File
 
@@ -74,26 +75,33 @@ object Files {
     fun query(c: Context, sinceSec: Long?, limit: Int = 200, newestFirst: Boolean = false): List<Item> {
         val folders = folders(c)
         if (folders.isEmpty()) return emptyList()
-        val uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+        val uri = MediaStore.Files.getContentUri("external")
         val proj = arrayOf(
             MediaStore.Files.FileColumns._ID,
             MediaStore.Files.FileColumns.DATA,
             MediaStore.Files.FileColumns.DISPLAY_NAME,
             MediaStore.Files.FileColumns.MIME_TYPE,
         )
+        // Caminho completo (coluna DATA): funciona do Android 8 ao 15.
+        val root = Environment.getExternalStorageDirectory().absolutePath.trimEnd('/') + "/"
+        val data = MediaStore.Files.FileColumns.DATA
+        val args = ArrayList<String>()
         val sel = StringBuilder("(")
-        sel.append(folders.joinToString(" OR ") {
-            if (it.endsWith("%")) "${MediaStore.Files.FileColumns.RELATIVE_PATH} LIKE ?"
-            else "${MediaStore.Files.FileColumns.RELATIVE_PATH} = ?"
+        sel.append(folders.joinToString(" OR ") { f ->
+            if (f.endsWith("%")) {
+                args += root + f
+                "$data LIKE ?"
+            } else {
+                // só arquivos direto na pasta (ex.: não pega WhatsApp Images/Sent/)
+                args += "$root$f%"
+                args += "$root$f%/%"
+                "($data LIKE ? AND $data NOT LIKE ?)"
+            }
         }).append(")")
         // Prints ficam de fora da câmera, a não ser que a fonte "Prints" esteja ligada.
-        if (folders.none { it.contains("Screenshots") }) {
-            sel.append(" AND ").append(MediaStore.Files.FileColumns.RELATIVE_PATH)
-                .append(" NOT LIKE '%Screenshots%'")
-        }
+        if (folders.none { it.contains("Screenshots") }) sel.append(" AND $data NOT LIKE '%/Screenshots/%'")
         // Pastas ocultas (ex.: DCIM/.thumbnails) nunca entram.
-        sel.append(" AND ").append(MediaStore.Files.FileColumns.RELATIVE_PATH).append(" NOT LIKE '%/.%'")
-        val args = folders.toMutableList()
+        sel.append(" AND $data NOT LIKE '%/.%'")
         if (sinceSec != null) {
             sel.append(" AND (").append(MediaStore.Files.FileColumns.DATE_ADDED).append(" >= ? OR ")
                 .append(MediaStore.Files.FileColumns.DATE_MODIFIED).append(" >= ?)")

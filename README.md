@@ -2,7 +2,7 @@
 
 App Android que vigia o que chega no **WhatsApp** (fotos e documentos), as **fotos tiradas com a câmera** (qualquer pasta da galeria em `DCIM`), a pasta **Downloads** e, se você quiser, os **prints de tela**. Quando aparece um arquivo novo, o app do Claude abre com o arquivo anexado e o prompt **"resolva"** no campo de texto. É só apertar enviar.
 
-Funciona com a assinatura normal do Claude, sem API paga.
+Funciona com a assinatura normal do Claude, sem API paga, a partir do Android 8. Pensado também para relógios Android com 4G e WhatsApp (ex.: Microwear Série 10 Ultra 3): você deixa o celular de lado e resolve questões pontuais pelo relógio.
 
 ## Como funciona
 

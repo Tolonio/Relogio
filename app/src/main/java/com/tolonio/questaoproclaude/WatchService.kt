@@ -78,7 +78,7 @@ class WatchService : Service() {
             }
         }
         contentResolver.registerContentObserver(
-            MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL), true, observer
+            MediaStore.Files.getContentUri("external"), true, observer
         )
         handler.post(poll)
     }
@@ -103,7 +103,7 @@ class WatchService : Service() {
         var batch: List<Item> = emptyList()
         for (it in fresh) batch = Batch.add(this, it)
         Notifs.newFiles(this, batch)
-        if (Prefs.autoOpen(this) && Settings.canDrawOverlays(this)) {
+        if (Prefs.autoOpen(this) && (Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(this))) {
             handler.removeCallbacks(openTask)
             handler.postDelayed(openTask, AUTO_OPEN_DELAY_MS)
         }

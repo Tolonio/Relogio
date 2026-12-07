@@ -162,7 +162,7 @@ class MainActivity : Activity() {
         permFiles.visibility = if (files) View.GONE else View.VISIBLE
         permNotif.visibility = if (hasNotif()) View.GONE else View.VISIBLE
         permBattery.visibility = if (hasBattery()) View.GONE else View.VISIBLE
-        val overlayOk = !Prefs.autoOpen(this) || Settings.canDrawOverlays(this)
+        val overlayOk = !Prefs.autoOpen(this) || Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(this)
         permOverlay.visibility = if (overlayOk) View.GONE else View.VISIBLE
         permCard.visibility = if (files && hasNotif() && hasBattery() && overlayOk) View.GONE else View.VISIBLE
         claudeStatus.text = if (Claude.installed(this)) "App do Claude encontrado"
