@@ -91,6 +91,8 @@ object Files {
             sel.append(" AND ").append(MediaStore.Files.FileColumns.RELATIVE_PATH)
                 .append(" NOT LIKE '%Screenshots%'")
         }
+        // Pastas ocultas (ex.: DCIM/.thumbnails) nunca entram.
+        sel.append(" AND ").append(MediaStore.Files.FileColumns.RELATIVE_PATH).append(" NOT LIKE '%/.%'")
         val args = folders.toMutableList()
         if (sinceSec != null) {
             sel.append(" AND (").append(MediaStore.Files.FileColumns.DATE_ADDED).append(" >= ? OR ")
