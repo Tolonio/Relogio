@@ -1,6 +1,6 @@
 # Questão pro Claude
 
-App Android que vigia o que chega no **WhatsApp** (fotos e documentos), as **fotos tiradas com a câmera**, a pasta **Downloads** e, se você quiser, os **prints de tela**. Quando aparece um arquivo novo, o app do Claude abre com o arquivo anexado e o prompt **"resolva"** no campo de texto. É só apertar enviar.
+App Android que vigia o que chega no **WhatsApp** (fotos e documentos), as **fotos tiradas com a câmera** (qualquer pasta da galeria em `DCIM`), a pasta **Downloads** e, se você quiser, os **prints de tela**. Quando aparece um arquivo novo, o app do Claude abre com o arquivo anexado e o prompt **"resolva"** no campo de texto. É só apertar enviar.
 
 Funciona com a assinatura normal do Claude, sem API paga.
 

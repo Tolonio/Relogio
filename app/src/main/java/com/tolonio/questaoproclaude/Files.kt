@@ -32,7 +32,8 @@ object Files {
                 "WhatsApp/Media/WhatsApp Documents/",
             )
         ),
-        Source("camera", "Fotos tiradas com a câmera", true, listOf("DCIM/Camera/")),
+        // Qualquer pasta da câmera em DCIM (Camera, 100ANDRO, OpenCamera...). "%" = começa com.
+        Source("camera", "Fotos tiradas com a câmera (galeria)", true, listOf("DCIM/%")),
         Source("download", "Pasta Downloads", true, listOf("Download/")),
         Source(
             "prints", "Prints de tela", false,
@@ -80,9 +81,16 @@ object Files {
             MediaStore.Files.FileColumns.DISPLAY_NAME,
             MediaStore.Files.FileColumns.MIME_TYPE,
         )
-        val sel = StringBuilder()
-        sel.append(MediaStore.Files.FileColumns.RELATIVE_PATH)
-            .append(" IN (").append(folders.joinToString(",") { "?" }).append(")")
+        val sel = StringBuilder("(")
+        sel.append(folders.joinToString(" OR ") {
+            if (it.endsWith("%")) "${MediaStore.Files.FileColumns.RELATIVE_PATH} LIKE ?"
+            else "${MediaStore.Files.FileColumns.RELATIVE_PATH} = ?"
+        }).append(")")
+        // Prints ficam de fora da câmera, a não ser que a fonte "Prints" esteja ligada.
+        if (folders.none { it.contains("Screenshots") }) {
+            sel.append(" AND ").append(MediaStore.Files.FileColumns.RELATIVE_PATH)
+                .append(" NOT LIKE '%Screenshots%'")
+        }
         val args = folders.toMutableList()
         if (sinceSec != null) {
             sel.append(" AND (").append(MediaStore.Files.FileColumns.DATE_ADDED).append(" >= ? OR ")
