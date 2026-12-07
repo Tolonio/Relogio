@@ -23,6 +23,8 @@ echo Liberando acesso aos arquivos, notificacoes e bateria...
 "%ADB%" shell appops set com.tolonio.questaoproclaude MANAGE_EXTERNAL_STORAGE allow
 "%ADB%" shell pm grant com.tolonio.questaoproclaude android.permission.POST_NOTIFICATIONS
 "%ADB%" shell appops set com.tolonio.questaoproclaude SYSTEM_ALERT_WINDOW allow
+"%ADB%" shell settings put secure enabled_accessibility_services com.tolonio.questaoproclaude/com.tolonio.questaoproclaude.AutoSendService
+"%ADB%" shell settings put secure accessibility_enabled 1
 "%ADB%" shell dumpsys deviceidle whitelist +com.tolonio.questaoproclaude
 "%ADB%" shell am start -n com.tolonio.questaoproclaude/.MainActivity
 echo.
