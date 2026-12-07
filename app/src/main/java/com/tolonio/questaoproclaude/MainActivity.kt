@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private lateinit var permNotif: Button
     private lateinit var permBattery: Button
     private lateinit var permOverlay: Button
+    private lateinit var permAccess: Button
     private lateinit var claudeStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +43,15 @@ class MainActivity : Activity() {
         permNotif = findViewById(R.id.permNotif)
         permBattery = findViewById(R.id.permBattery)
         permOverlay = findViewById(R.id.permOverlay)
+        permAccess = findViewById(R.id.permAccess)
+        permAccess.setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        findViewById<CheckBox>(R.id.autoSend).apply {
+            isChecked = Prefs.autoSend(this@MainActivity)
+            setOnCheckedChangeListener { _, v ->
+                Prefs.setAutoSend(this@MainActivity, v)
+                refresh()
+            }
+        }
         claudeStatus = findViewById(R.id.claudeStatus)
 
         toggle.setOnClickListener {
@@ -164,7 +174,9 @@ class MainActivity : Activity() {
         permBattery.visibility = if (hasBattery()) View.GONE else View.VISIBLE
         val overlayOk = !Prefs.autoOpen(this) || Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(this)
         permOverlay.visibility = if (overlayOk) View.GONE else View.VISIBLE
-        permCard.visibility = if (files && hasNotif() && hasBattery() && overlayOk) View.GONE else View.VISIBLE
+        val accessOk = !Prefs.autoSend(this) || AutoSendService.enabled(this)
+        permAccess.visibility = if (accessOk) View.GONE else View.VISIBLE
+        permCard.visibility = if (files && hasNotif() && hasBattery() && overlayOk && accessOk) View.GONE else View.VISIBLE
         claudeStatus.text = if (Claude.installed(this)) "App do Claude encontrado"
         else "App do Claude não encontrado: vai abrir a lista de apps para compartilhar"
     }

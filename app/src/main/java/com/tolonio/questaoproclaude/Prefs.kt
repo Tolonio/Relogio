@@ -17,6 +17,16 @@ object Prefs {
     fun autoOpen(c: Context) = p(c).getBoolean("auto_open", true)
     fun setAutoOpen(c: Context, v: Boolean) = p(c).edit().putBoolean("auto_open", v).apply()
 
+    /** Apertar "enviar" no Claude sozinho (serviço de acessibilidade). */
+    fun autoSend(c: Context) = p(c).getBoolean("auto_send", true)
+    fun setAutoSend(c: Context, v: Boolean) = p(c).edit().putBoolean("auto_send", v).apply()
+
+    /** Até quando (ms) o serviço de acessibilidade deve tentar apertar "enviar". */
+    fun pendingSend(c: Context) = p(c).getLong("pending_send", 0L)
+    fun pendingStart(c: Context) = p(c).getLong("pending_start", 0L)
+    fun setPendingSend(c: Context, start: Long, until: Long) =
+        p(c).edit().putLong("pending_start", start).putLong("pending_send", until).apply()
+
     fun source(c: Context, key: String, def: Boolean) = p(c).getBoolean("src_$key", def)
     fun setSource(c: Context, key: String, v: Boolean) = p(c).edit().putBoolean("src_$key", v).apply()
 

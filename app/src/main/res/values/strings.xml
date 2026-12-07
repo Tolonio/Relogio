@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Questão pro Claude</string>
     <string name="tile_label">Mandar pro Claude</string>
+    <string name="auto_send_label">Questão pro Claude: enviar sozinho</string>
+    <string name="auto_send_desc">Só no app do Claude e só logo depois de o Questão pro Claude abrir um arquivo: preenche o prompt e aperta enviar por você.</string>
 </resources>

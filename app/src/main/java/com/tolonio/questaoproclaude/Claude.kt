@@ -63,9 +63,12 @@ object Claude {
         i.clipData = clip
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
 
+        val now = System.currentTimeMillis()
+        Prefs.setPendingSend(a, now, now + 60_000L)
         try {
             a.startActivity(Intent(i).setPackage(PACKAGE))
         } catch (e: ActivityNotFoundException) {
+            Prefs.setPendingSend(a, 0L, 0L)
             Toast.makeText(a, "App do Claude não encontrado. Escolha onde mandar.", Toast.LENGTH_LONG).show()
             a.startActivity(Intent.createChooser(i, "Mandar para…").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }

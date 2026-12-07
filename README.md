@@ -6,6 +6,7 @@ Funciona com a assinatura normal do Claude, sem API paga, a partir do Android 8.
 
 ## Como funciona
 
+- **Enviar sozinho (padrão):** um serviço de acessibilidade aperta "enviar" no Claude por você, então o arquivo chega e já vai resolvido, sem tocar em nada. Ele só age no app do Claude e só nos 60 s depois de o app abrir um arquivo. Ligue em Configurações → Acessibilidade → "Questão pro Claude: enviar sozinho".
 - **Abrir sozinho (padrão):** 5 s depois do último arquivo, o Claude abre sozinho com tudo anexado. Precisa da permissão "Mostrar sobre outros apps" (no Xiaomi, também "Exibir janelas pop-up em segundo plano"). Dá para desligar e ficar só com o aviso.
 - **Aviso por arquivo:** cada arquivo novo gera (ou atualiza) um aviso com miniatura.
 - **Lote:** arquivos que chegam com menos de 3 minutos de intervalo (ex.: 4 fotos de uma prova) vão juntos numa conversa só. O botão **"Só o último"** manda só o mais recente.
@@ -23,7 +24,7 @@ Funciona com a assinatura normal do Claude, sem API paga, a partir do Android 8.
 
 ## Limites
 
-- O Android não deixa um app apertar "enviar" dentro de outro app, então o último toque é seu.
+- O "enviar sozinho" procura o botão de enviar do Claude pelo nome ("Send"/"Enviar"). Se o Claude mudar a tela numa atualização, pode precisar de ajuste.
 - Mensagens de texto do WhatsApp não entram, só arquivos.
 - Precisa de "Acesso a todos os arquivos", porque os arquivos do WhatsApp ficam em `Android/media/com.whatsapp`.
 

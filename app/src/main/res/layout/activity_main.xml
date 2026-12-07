@@ -56,6 +56,10 @@
                 style="@style/BtnSecondary"
                 android:text="Mostrar sobre outros apps (para abrir sozinho)" />
             <Button
+                android:id="@+id/permAccess"
+                style="@style/BtnSecondary"
+                android:text="Acessibilidade (para enviar sozinho)" />
+            <Button
                 android:id="@+id/permBattery"
                 style="@style/BtnSecondary"
                 android:text="Não economizar bateria" />
@@ -82,10 +86,14 @@
                 android:id="@+id/autoOpen"
                 style="@style/Check"
                 android:text="Abrir o Claude sem precisar tocar no aviso" />
+            <CheckBox
+                android:id="@+id/autoSend"
+                style="@style/Check"
+                android:text="Apertar enviar sozinho no Claude" />
             <TextView
                 style="@style/Dim"
                 android:layout_marginTop="6dp"
-                android:text="Espera 5 s sem chegar nada (para juntar várias fotos) e abre o Claude com tudo anexado. No Xiaomi, libere também &quot;Exibir janelas pop-up em segundo plano&quot; nas permissões do app." />
+                android:text="Espera 5 s sem chegar nada (para juntar várias fotos), abre o Claude com tudo anexado e envia com o prompt. Para enviar sozinho, ligue &quot;Questão pro Claude: enviar sozinho&quot; em Acessibilidade. No Xiaomi, libere também &quot;Exibir janelas pop-up em segundo plano&quot; nas permissões do app." />
         </LinearLayout>
 
         <!-- Prompt -->
