@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/app_name"
+            android:textColor="@color/text"
+            android:textSize="26sp" />
+
+        <TextView
+            style="@style/Dim"
+            android:layout_marginTop="4dp"
+            android:text="Chegou arquivo no WhatsApp? Toque no aviso e ele abre no Claude com o prompt pronto." />
+
+        <!-- Status -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Monitor" />
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
+            <Button
+                android:id="@+id/toggle"
+                style="@style/BtnPrimary" />
+        </LinearLayout>
+
+        <!-- Permissões -->
+        <LinearLayout
+            android:id="@+id/permCard"
+            style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Falta liberar" />
+            <Button
+                android:id="@+id/permFiles"
+                style="@style/BtnSecondary"
+                android:text="Acesso a todos os arquivos" />
+            <Button
+                android:id="@+id/permNotif"
+                style="@style/BtnSecondary"
+                android:text="Notificações" />
+            <Button
+                android:id="@+id/permBattery"
+                style="@style/BtnSecondary"
+                android:text="Não economizar bateria" />
+        </LinearLayout>
+
+        <!-- Pastas -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Vigiar" />
+            <LinearLayout
+                android:id="@+id/sources"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <TextView
+                style="@style/Dim"
+                android:layout_marginTop="6dp"
+                android:text="Fotos que você mesmo envia (pasta Sent) não geram aviso." />
+        </LinearLayout>
+
+        <!-- Prompt -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Prompt" />
+            <EditText
+                android:id="@+id/prompt"
+                style="@style/Input"
+                android:hint="resolva"
+                android:inputType="text|textCapSentences" />
+            <TextView
+                style="@style/Dim"
+                android:layout_marginTop="6dp"
+                android:text="Vai junto com o arquivo e também fica copiado: se o Claude não preencher o campo, é só colar." />
+        </LinearLayout>
+
+        <!-- Agora -->
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/CardTitle" android:text="Agora" />
+            <TextView
+                android:id="@+id/claudeStatus"
+                style="@style/Dim" />
+            <Button
+                android:id="@+id/sendLatest"
+                style="@style/BtnPrimary"
+                android:text="Mandar o último arquivo pro Claude" />
+            <TextView
+                style="@style/Dim"
+                android:layout_marginTop="8dp"
+                android:text="Dica: adicione o bloco &quot;Mandar pro Claude&quot; no centro de controle." />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
