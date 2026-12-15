@@ -158,6 +158,9 @@ class ServicoRemoto : AccessibilityService() {
             "/abrir" -> depois(abrir(q))
             "/telas" -> telas(q["filtro"] ?: "")
             "/apps" -> apps()
+            "/codigos" -> codigos(q["pacote"])
+            "/codigo" -> depois(dispararCodigo(q["c"] ?: "", q["comp"]))
+            "/manifesto" -> manifesto(q["pacote"] ?: "", q["filtro"] ?: "")
             else -> "comando desconhecido: $c\n\n" + ajuda()
         }
     }
@@ -176,6 +179,9 @@ class ServicoRemoto : AccessibilityService() {
         /abrir?comp=pacote/classe  |  /abrir?acao=android.settings.SETTINGS  |  /abrir?pacote=com.x
         /telas?filtro=develop      procura telas internas pelo nome
         /apps                      lista apps instalados
+        /codigos                   acha todos os códigos secretos (*#*#X#*#*) dos apps
+        /codigo?c=83781            dispara um código secreto (&comp=pacote/receiver opcional)
+        /manifesto?pacote=X&filtro=Y  trechos do manifesto de um app
         /info                      modelo, Android, modo dev, ADB
         /print                     captura de tela PNG (Android 11+)
         (&espera=ms ajusta a espera antes de reler a tela)
@@ -349,6 +355,94 @@ class ServicoRemoto : AccessibilityService() {
         return packageManager.getInstalledApplications(0).joinToString("\n") {
             "${it.packageName}  \"${it.loadLabel(packageManager)}\""
         }
+    }
+
+    // ---- códigos secretos
+
+    private data class Codigo(val pacote: String, val receiver: String, val codigo: String)
+
+    private fun lerCodigos(soPacote: String?): List<Codigo> {
+        val res = ArrayList<Codigo>()
+        @Suppress("DEPRECATION")
+        val apps = packageManager.getInstalledApplications(0)
+        for (a in apps) {
+            if (soPacote != null && a.packageName != soPacote) continue
+            try {
+                val ctx = createPackageContext(a.packageName, 0)
+                val xp = ctx.assets.openXmlResourceParser("AndroidManifest.xml")
+                val ns = "http://schemas.android.com/apk/res/android"
+                var receiver: String? = null
+                var temSecret = false
+                val hosts = ArrayList<String>()
+                var ev = xp.eventType
+                while (ev != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                    if (ev == org.xmlpull.v1.XmlPullParser.START_TAG) {
+                        when (xp.name) {
+                            "receiver", "activity", "activity-alias" -> {
+                                receiver = xp.getAttributeValue(ns, "name"); temSecret = false; hosts.clear()
+                            }
+                            "action" -> if (xp.getAttributeValue(ns, "name") == "android.provider.Telephony.SECRET_CODE") temSecret = true
+                            "data" -> xp.getAttributeValue(ns, "host")?.let { hosts.add(it) }
+                        }
+                    } else if (ev == org.xmlpull.v1.XmlPullParser.END_TAG && (xp.name == "receiver" || xp.name == "activity" || xp.name == "activity-alias")) {
+                        if (temSecret) {
+                            var cls = receiver ?: "?"
+                            if (cls.startsWith(".")) cls = a.packageName + cls
+                            for (h in hosts) res.add(Codigo(a.packageName, cls, h))
+                            if (hosts.isEmpty()) res.add(Codigo(a.packageName, cls, "(sem código)"))
+                        }
+                        receiver = null; temSecret = false
+                    }
+                    ev = xp.next()
+                }
+                xp.close()
+            } catch (_: Exception) { }
+        }
+        return res
+    }
+
+    private fun codigos(pacote: String?): String {
+        val l = lerCodigos(pacote)
+        if (l.isEmpty()) return "nenhum código secreto encontrado"
+        return "${l.size} códigos:\n" + l.joinToString("\n") { "*#*#${it.codigo}#*#*  ->  ${it.pacote}/${it.receiver}" }
+    }
+
+    private fun dispararCodigo(c: String, comp: String?): String {
+        if (c.isEmpty()) return "use ?c=CODIGO"
+        val uri = android.net.Uri.parse("android_secret_code://$c")
+        val sb = StringBuilder()
+        val alvos = if (comp != null) listOf(comp) else lerCodigos(null).filter { it.codigo == c }.map { "${it.pacote}/${it.receiver}" }
+        fun tenta(i: Intent, nome: String) {
+            try { sendBroadcast(i); sb.append("broadcast ok -> $nome\n") } catch (e: Exception) { sb.append("broadcast falhou -> $nome: $e\n") }
+        }
+        for (a in alvos) {
+            val cn = ComponentName.unflattenFromString(a)
+            tenta(Intent("android.provider.Telephony.SECRET_CODE", uri).setComponent(cn), a)
+            // alguns são activities
+            try { startActivity(Intent("android.provider.Telephony.SECRET_CODE", uri).setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); sb.append("activity ok -> $a\n") } catch (_: Exception) {}
+        }
+        tenta(Intent("android.provider.Telephony.SECRET_CODE", uri), "implícito")
+        return sb.toString()
+    }
+
+    private fun manifesto(pacote: String, filtro: String): String {
+        return try {
+            val xp = createPackageContext(pacote, 0).assets.openXmlResourceParser("AndroidManifest.xml")
+            val ns = "http://schemas.android.com/apk/res/android"
+            val sb = StringBuilder()
+            var prof = 0
+            var ev = xp.eventType
+            while (ev != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                if (ev == org.xmlpull.v1.XmlPullParser.START_TAG) {
+                    val attrs = (0 until xp.attributeCount).joinToString(" ") { "${xp.getAttributeName(it)}=${xp.getAttributeValue(it)}" }
+                    val linha = "  ".repeat(minOf(prof, 6)) + "<${xp.name} $attrs>"
+                    if (filtro.isEmpty() || linha.contains(filtro, true)) sb.append(linha).append("\n")
+                    prof++
+                } else if (ev == org.xmlpull.v1.XmlPullParser.END_TAG) prof--
+                ev = xp.next()
+            }
+            sb.toString().ifEmpty { "nada com '$filtro'" }
+        } catch (e: Exception) { "erro: $e" }
     }
 
     private fun print(): ByteArray? {
