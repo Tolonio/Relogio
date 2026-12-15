@@ -70,7 +70,14 @@ class MainActivity : Activity() {
         scroll.addView(lista)
         setContentView(scroll)
 
-        titulo("Dev Opções")
+        titulo("Relógio Remoto")
+        remoto = texto("", 15f, Color.parseColor("#80D8FF"))
+        botao("1) Ligar acesso (Acessibilidade)", Color.parseColor("#6A1B9A")) {
+            tentar(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        botao("Se bloqueado: Info do app (⋮ > Permitir config. restritas)", Color.parseColor("#4A148C"), 12f) {
+            tentar(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
+        }
         status = texto("", 13f, Color.LTGRAY)
         atualizarStatus()
         erroView = texto("", 11f, Color.parseColor("#FF8A80"))
@@ -91,7 +98,19 @@ class MainActivity : Activity() {
         if (::status.isInitialized) atualizarStatus()
     }
 
+    private lateinit var remoto: TextView
+
+    private fun ipWifi(): String = try {
+        java.net.NetworkInterface.getNetworkInterfaces().toList()
+            .flatMap { it.inetAddresses.toList() }
+            .filter { !it.isLoopbackAddress && it is java.net.Inet4Address }
+            .joinToString(" / ") { it.hostAddress ?: "" }.ifEmpty { "sem Wi-Fi" }
+    } catch (e: Exception) { "?" }
+
     private fun atualizarStatus() {
+        val ligado = ServicoRemoto.instancia != null
+        remoto.text = (if (ligado) "✅ LIGADO" else "❌ desligado — toque no botão 1") +
+            "\nIP: ${ipWifi()}  porta ${ServicoRemoto.PORTA}\nCódigo: ${ServicoRemoto.token(this)}"
         val dev = lerGlobal(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED)
         val adb = lerGlobal(Settings.Global.ADB_ENABLED)
         status.text = "Modo dev: ${sn(dev)}  |  Depuração USB/ADB: ${sn(adb)}\n" +
