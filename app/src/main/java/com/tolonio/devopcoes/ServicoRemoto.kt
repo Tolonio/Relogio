@@ -148,7 +148,8 @@ class ServicoRemoto : AccessibilityService() {
                 repeat(q["vezes"]?.toIntOrNull() ?: 7) { r = clicar(q, false); Thread.sleep(250) }
                 depois("toquei ${q["vezes"] ?: 7}x: $r")
             }
-            "/rolar" -> depois(rolar(q["dir"] ?: "baixo"))
+            "/rolar" -> depois(if (q["n"] != null) rolarNo(q) else rolar(q["dir"] ?: "baixo"))
+            "/arrastar" -> depois("arrastar: " + gesto(q["x1"]!!.toFloat(), q["y1"]!!.toFloat(), q["x2"]!!.toFloat(), q["y2"]!!.toFloat(), q["ms"]?.toLongOrNull() ?: 400))
             "/voltar" -> depois("voltar: " + performGlobalAction(GLOBAL_ACTION_BACK))
             "/inicio" -> depois("inicio: " + performGlobalAction(GLOBAL_ACTION_HOME))
             "/recentes" -> depois("recentes: " + performGlobalAction(GLOBAL_ACTION_RECENTS))
@@ -173,7 +174,8 @@ class ServicoRemoto : AccessibilityService() {
         /clicar?x=120&y=200        toque na coordenada
         /longo?n=5                 toque longo
         /toque7?texto=Versão       toca 7x (liberar modo desenvolvedor)
-        /rolar?dir=baixo|cima|esq|dir
+        /rolar?dir=baixo|cima|esq|dir   (ou &n=22 para rolar um item específico)
+        /arrastar?x1=&y1=&x2=&y2=&ms=400
         /voltar  /inicio  /recentes  /notificacoes  /rapido
         /digitar?n=3&texto=abc     escreve num campo
         /abrir?comp=pacote/classe  |  /abrir?acao=android.settings.SETTINGS  |  /abrir?pacote=com.x
@@ -285,6 +287,12 @@ class ServicoRemoto : AccessibilityService() {
             else -> gesto(w / 2, h * 0.8f, w / 2, h * 0.3f, 350)
         }
         return "arrastei $dir: $ok"
+    }
+
+    private fun rolarNo(q: Map<String, String>): String {
+        val no = nos.getOrNull(q["n"]!!.toInt()) ?: return "item não existe"
+        val acao = if (q["dir"] == "cima") AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD else AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+        return "rolei item ${q["n"]}: " + no.performAction(acao)
     }
 
     private fun gesto(x1: Float, y1: Float, x2: Float, y2: Float, dur: Long): Boolean {
