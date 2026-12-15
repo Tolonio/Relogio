@@ -178,6 +178,7 @@ class ServicoRemoto : AccessibilityService() {
         /arrastar?x1=&y1=&x2=&y2=&ms=400
         /voltar  /inicio  /recentes  /notificacoes  /rapido
         /digitar?n=3&texto=abc     escreve num campo
+        /abrir?acao=android.intent.action.DIAL&dados=tel:%2A%23%2A%23123%23%2A%23%2A  (discador preenchido)
         /abrir?comp=pacote/classe  |  /abrir?acao=android.settings.SETTINGS  |  /abrir?pacote=com.x
         /telas?filtro=develop      procura telas internas pelo nome
         /apps                      lista apps instalados
@@ -230,7 +231,8 @@ class ServicoRemoto : AccessibilityService() {
             if (!desc.isNullOrBlank() && desc != txt) sb.append(" desc=\"").append(desc).append("\"")
             if (id != null) sb.append(" id=").append(id)
             if (flags.isNotEmpty()) sb.append(" {").append(flags).append("}")
-            sb.append(" @").append(r.centerX()).append(",").append(r.centerY()).append("\n")
+            sb.append(" @").append(r.centerX()).append(",").append(r.centerY())
+            sb.append(" [").append(r.left).append(",").append(r.top).append("-").append(r.right).append(",").append(r.bottom).append("]\n")
         }
         for (i in 0 until n.childCount) {
             val f = n.getChild(i) ?: continue
@@ -319,7 +321,7 @@ class ServicoRemoto : AccessibilityService() {
     private fun abrir(q: Map<String, String>): String {
         val i = when {
             q["comp"] != null -> Intent().setComponent(ComponentName.unflattenFromString(q["comp"]!!))
-            q["acao"] != null -> Intent(q["acao"])
+            q["acao"] != null -> Intent(q["acao"]).also { i -> q["dados"]?.let { i.data = android.net.Uri.parse(it) } }
             q["pacote"] != null -> packageManager.getLaunchIntentForPackage(q["pacote"]!!) ?: return "pacote sem tela inicial"
             else -> return "use comp=, acao= ou pacote="
         }
