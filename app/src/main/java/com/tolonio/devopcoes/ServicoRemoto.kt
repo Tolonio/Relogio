@@ -162,6 +162,8 @@ class ServicoRemoto : AccessibilityService() {
             "/codigos" -> codigos(q["pacote"])
             "/codigo" -> depois(dispararCodigo(q["c"] ?: "", q["comp"]))
             "/manifesto" -> manifesto(q["pacote"] ?: "", q["filtro"] ?: "")
+            "/dnd" -> dnd(q["modo"])
+            "/dndstatus" -> dndStatus()
             else -> "comando desconhecido: $c\n\n" + ajuda()
         }
     }
@@ -185,6 +187,8 @@ class ServicoRemoto : AccessibilityService() {
         /codigos                   acha todos os códigos secretos (*#*#X#*#*) dos apps
         /codigo?c=83781            dispara um código secreto (&comp=pacote/receiver opcional)
         /manifesto?pacote=X&filtro=Y  trechos do manifesto de um app
+        /dnd?modo=none|priority|alarms|all   silêncio total (none) ou libera (all)
+        /dndstatus                 vê o filtro atual e se há acesso
         /info                      modelo, Android, modo dev, ADB
         /print                     captura de tela PNG (Android 11+)
         (&espera=ms ajusta a espera antes de reler a tela)
@@ -453,6 +457,37 @@ class ServicoRemoto : AccessibilityService() {
             }
             sb.toString().ifEmpty { "nada com '$filtro'" }
         } catch (e: Exception) { "erro: $e" }
+    }
+
+    // ---- Não perturbe (silêncio total)
+
+    private fun nm() = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+
+    private fun dndStatus(): String {
+        if (Build.VERSION.SDK_INT < 23) return "precisa Android 6+"
+        val n = nm()
+        val filtro = when (n.currentInterruptionFilter) {
+            android.app.NotificationManager.INTERRUPTION_FILTER_NONE -> "NONE (silêncio total)"
+            android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY -> "PRIORITY"
+            android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS -> "ALARMS"
+            android.app.NotificationManager.INTERRUPTION_FILTER_ALL -> "ALL (normal)"
+            else -> "?"
+        }
+        return "acesso Não perturbe: ${n.isNotificationPolicyAccessGranted}\nfiltro atual: $filtro"
+    }
+
+    private fun dnd(modo: String?): String {
+        if (Build.VERSION.SDK_INT < 23) return "precisa Android 6+"
+        val n = nm()
+        if (!n.isNotificationPolicyAccessGranted)
+            return "SEM ACESSO: conceda 'Acesso a Não perturbe' ao Relógio Remoto primeiro (android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS)"
+        val filtro = when (modo) {
+            "all", "off", "normal" -> android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            "priority" -> android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY
+            "alarms" -> android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS
+            else -> android.app.NotificationManager.INTERRUPTION_FILTER_NONE
+        }
+        return try { n.setInterruptionFilter(filtro); "ok. " + dndStatus() } catch (e: Exception) { "falhou: $e" }
     }
 
     private fun print(): ByteArray? {
